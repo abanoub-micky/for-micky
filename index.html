@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Micky</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Great+Vibes&family=Playfair+Display:ital,wght@1,400;1,500&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100vh;
+    background: #050002;
+    color: white;
+    overflow: hidden;
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  /* Interactive Elements */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    font-size: 1.5em;
+    filter: drop-shadow(0 0 5px rgba(255, 105, 180, 0.5));
+  }
+  
+  .bg-particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 1;
+    font-size: 1.2em;
+    opacity: 0.3;
+  }
+
+  /* Lock Screen */
+  #lockScreen {
+    position: fixed;
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 1000;
+    background: radial-gradient(circle at center, #1a050f 0%, #000000 100%);
+  }
+
+  .glass-panel {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(15px);
+    padding: 40px 50px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 192, 203, 0.15);
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+  }
+
+  .lock-title {
+    font-family: 'Great Vibes', cursive;
+    font-size: 3.5em;
+    color: #ffb6c1;
+    margin: 0 0 20px 0;
+    font-weight: normal;
+  }
+
+  input[type="password"] {
+    padding: 15px 25px;
+    border-radius: 30px;
+    border: 1px solid rgba(255, 192, 203, 0.4);
+    background: rgba(0, 0, 0, 0.6);
+    color: white;
+    outline: none;
+    width: 250px;
+    text-align: center;
+    font-size: 1em;
+    font-family: 'Montserrat', sans-serif;
+    letter-spacing: 2px;
+    transition: all 0.3s ease;
+  }
+
+  input[type="password"]:focus {
+    border-color: #ff4757;
+    box-shadow: 0 0 15px rgba(255, 71, 87, 0.4);
+  }
+
+  .btn {
+    margin-top: 25px;
+    padding: 12px 35px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(45deg, #ff4757, #ff6b81);
+    color: white;
+    font-size: 1.1em;
+    cursor: pointer;
+    font-family: 'Montserrat', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(255, 71, 87, 0.4);
+  }
+
+  #errorMsg {
+    margin-top: 15px;
+    color: #ff4757;
+    font-size: 0.9em;
+    opacity: 0;
+  }
+
+  /* Intro Sequence */
+  #introContainer {
+    position: fixed;
+    width: 100%;
+    height: 100vh;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    z-index: 100;
+    background: radial-gradient(circle at center, #1a050f 0%, #000000 100%);
+  }
+
+  .cinematic-text {
+    position: absolute;
+    font-family: 'Cinzel', serif;
+    font-size: 2.5em;
+    color: #fff0f5;
+    text-shadow: 0 0 20px rgba(255, 192, 203, 0.5);
+    opacity: 0;
+    text-align: center;
+    width: 90%;
+  }
+
+  #clickMeBtn {
+    display: none;
+    opacity: 0;
+    z-index: 110;
+  }
+
+  /* Finale Section (Background Image + Text) */
+  #finaleContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    display: none;
+    z-index: 50;
+    
+    /* Here is the image integration modified for .jpeg */
+    background-image: url('./micky.jpeg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .image-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6); 
+    backdrop-filter: blur(2px); 
+    z-index: 2;
+  }
+
+  .text-wrapper {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+    max-width: 850px;
+    max-height: 80vh;
+    z-index: 3;
+    padding: 40px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 192, 203, 0.2);
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.8);
+  }
+
+  .text-wrapper::-webkit-scrollbar { width: 6px; }
+  .text-wrapper::-webkit-scrollbar-track { background: transparent; }
+  .text-wrapper::-webkit-scrollbar-thumb { background: rgba(255, 107, 129, 0.5); border-radius: 10px; }
+
+  #typewriter-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4em;
+    line-height: 1.9;
+    color: #ffffff;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.9);
+    white-space: pre-wrap;
+  }
+
+  .typing-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.2em;
+    background-color: #ff6b81;
+    vertical-align: middle;
+    animation: blink 0.8s infinite;
+    margin-left: 5px;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" src="./just-the-way-you-are.mpeg" preload="auto" loop></audio>
+
+<div id="lockScreen">
+  <div class="glass-panel">
+    <h2 class="lock-title">Only for you...</h2>
+    <input type="password" id="password" placeholder="Enter password...">
+    <br>
+    <button class="btn" onclick="checkPassword()">Unlock</button>
+    <div id="errorMsg">Nope... try again</div>
+  </div>
+</div>
+
+<div id="introContainer">
+  <div class="cinematic-text" id="msg1">From the moment I saw you...</div>
+  <div class="cinematic-text" id="msg2">Everything felt different...</div>
+  <div class="cinematic-text" id="msg3">You became my favorite person.</div>
+  
+  <button class="btn" id="clickMeBtn">Click Me...</button>
+</div>
+
+<div id="finaleContainer">
+  <div class="image-overlay"></div>
+  
+  <div class="text-wrapper" id="textScrollBox">
+    <span id="typewriter-text"></span><span class="typing-cursor"></span>
+  </div>
+</div>
+
+<script>
+const passwordInput = document.getElementById("password");
+const errorMsg = document.getElementById("errorMsg");
+const lockScreen = document.getElementById("lockScreen");
+const introContainer = document.getElementById("introContainer");
+const clickMeBtn = document.getElementById("clickMeBtn");
+const finaleContainer = document.getElementById("finaleContainer");
+const textScrollBox = document.getElementById("textScrollBox");
+const typewriterText = document.getElementById("typewriter-text");
+const bgMusic = document.getElementById("bgMusic");
+
+let isAppUnlocked = false;
+
+const mainLoveLetter = "i dont sleep alot so i love to do this thing to you because you liked it before and im annoying , i love you so much ❤️ and i dont want to make u angry or mad or anything just things happening sometimes that i cant control it sometimes i cant control my reaction or my feelings and its always ends with bad words but i swear i never mean anything bad to you and never want to hurt you or anything bad but i want you to know that i really love you so much and i love that moment i meet you and im really glad and happy to have someone like you , you always make me happy you always funny and cute and i really  love everything about you and i dont want to hold anything old so i really try my best to forget everything and always try new with you but its hard sometimes i know that you're trying you're best for me and i really appreciate that and i notice everything good you do maybe i dont tell you this alot but im really proud of you and proud that i have a girlfriend like you and i will tell everyone at anytime and everywhere that because you're someone i really adore and everytime you leave or something happened i know you will back to me because we belong to each others i will always try my best for you no matter what you will always be my favourite person and the only one i love , i dont have much people i like so all my love will always be for you no matter what and i will always support you and stay with you hospital , life , good things , bad things , in everything as i always did and i will do , i hope you see how much i really love you and everytime i come to you like maybe today when i saw that you were happy i opened again and always you're words really really makes me fall in love with you more and more everyday , maybe you see yourself bad person or something but never was like that every relationship has her own problems that point that if we can go through everything and we always do thats why we are still here and loving each others thats much and always more and more , and we respect each others so much and we listen to each others maybe we are stubborn sometimes but that doesn't means its disrespectful no i love how you act like a baby always and i really love to take care of you sometimes just i get hurt so much that i cant hold the bad words but i never was someone who will care about someone's feelings but i really try my best and everytime i tell you bad things i really feel it more than you and im sorry for everything bad happened and everything that hurt you i never meant anything bad to you , you're my wifyy , my baby , my girlfriend , my love , my soul , my heart , my everything , i hope you always stay here with me , i will never let you go , you belong to me , your mine alone , i addicted to you so much my love , i hope you can understand everything i said and to know how much i really love you , i hope you liked what i did thie time for you , when i dont sleep or something like this i like to do this things to you i hope you will like it , and i hope everything bad between us gets better and better until we are perfect for each others we do things that we already got used to it between each others , i appreciate everything you do my baby and i see everything even if i dont say it always but i really proud of you ❤️";
+
+passwordInput.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") checkPassword();
+});
+
+function checkPassword() {
+  if (passwordInput.value.toLowerCase() === "strawberry") {
+    isAppUnlocked = true;
+    startBackgroundParticles();
+
+    gsap.to(lockScreen, {
+      opacity: 0, 
+      duration: 1, 
+      onComplete: () => {
+        lockScreen.style.display = "none";
+        introContainer.style.display = "flex";
+        playCinematicIntro();
+      }
+    });
+  } else {
+    gsap.fromTo(errorMsg, {opacity: 0, y: -5}, {opacity: 1, y: 0, duration: 0.3});
+    gsap.fromTo(passwordInput, {x: -10}, {x: 10, duration: 0.1, yoyo: true, repeat: 5});
+  }
+}
+
+function playCinematicIntro() {
+  const tl = gsap.timeline();
+  const msgs = ["#msg1", "#msg2", "#msg3"];
+
+  msgs.forEach((msg, i) => {
+    tl.fromTo(msg, 
+      { opacity: 0, scale: 0.9, filter: "blur(10px)", letterSpacing: "0px" },
+      { opacity: 1, scale: 1, filter: "blur(0px)", letterSpacing: "2px", duration: 2.5, ease: "power2.out" }
+    )
+    .to(msg, { opacity: 0, filter: "blur(5px)", duration: 1.5, ease: "power2.in", delay: 1 });
+  });
+
+  tl.call(() => {
+    clickMeBtn.style.display = "block";
+    gsap.to(clickMeBtn, { opacity: 1, y: -20, duration: 1.5, ease: "power3.out" });
+  });
+}
+
+// Play audio and show finale on click
+clickMeBtn.addEventListener("click", () => {
+  
+  bgMusic.play().catch(error => {
+    console.error("Audio playback failed:", error);
+  });
+
+  gsap.to(introContainer, {
+    opacity: 0,
+    duration: 1.5,
+    onComplete: () => {
+      introContainer.style.display = "none";
+      finaleContainer.style.display = "block";
+      
+      gsap.fromTo(finaleContainer, {opacity: 0}, {opacity: 1, duration: 2, ease: "power2.inOut", onComplete: startTyping});
+    }
+  });
+});
+
+let index = 0;
+const speed = 50; 
+
+function startTyping() {
+  if (index < mainLoveLetter.length) {
+    typewriterText.innerHTML += mainLoveLetter.charAt(index);
+    index++;
+    textScrollBox.scrollTop = textScrollBox.scrollHeight;
+    setTimeout(startTyping, speed);
+  }
+}
+
+document.addEventListener("mousemove", (e) => {
+  if (!isAppUnlocked) return;
+
+  const particle = document.createElement("div");
+  particle.className = "particle";
+  const elements = ['🌸', '💖', '✨', '🌸'];
+  particle.innerText = elements[Math.floor(Math.random() * elements.length)];
+  
+  document.body.appendChild(particle);
+
+  gsap.set(particle, { x: e.clientX, y: e.clientY, scale: Math.random() * 0.5 + 0.5 });
+
+  gsap.to(particle, {
+    y: e.clientY + (Math.random() * 200 + 100),
+    x: e.clientX + (Math.random() * 100 - 50),
+    rotation: Math.random() * 360,
+    opacity: 0,
+    duration: Math.random() * 1.5 + 1,
+    ease: "power1.out",
+    onComplete: () => particle.remove()
+  });
+});
+
+function startBackgroundParticles() {
+  setInterval(() => {
+    const bgParticle = document.createElement("div");
+    bgParticle.className = "bg-particle";
+    bgParticle.innerText = Math.random() > 0.5 ? '🌸' : '❤️';
+    document.body.appendChild(bgParticle);
+
+    gsap.set(bgParticle, {
+      x: Math.random() * window.innerWidth,
+      y: window.innerHeight + 50,
+      scale: Math.random() * 1.5 + 0.5,
+      rotation: Math.random() * 360
+    });
+
+    gsap.to(bgParticle, {
+      y: -100,
+      rotation: "+=180",
+      opacity: 0,
+      duration: Math.random() * 6 + 4,
+      ease: "none",
+      onComplete: () => bgParticle.remove()
+    });
+  }, 300);
+}
+</script>
+
+</body>
+</html>
